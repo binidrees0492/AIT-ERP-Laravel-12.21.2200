@@ -1,0 +1,171 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   10 CURATED TYPOGRAPHY FONT FAMILIES
+   ============================================================ */
+body[data-font="plus-jakarta"], [data-font="plus-jakarta"] { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important; }
+body[data-font="inter"], [data-font="inter"] { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important; }
+body[data-font="outfit"], [data-font="outfit"] { font-family: 'Outfit', sans-serif !important; }
+body[data-font="manrope"], [data-font="manrope"] { font-family: 'Manrope', sans-serif !important; }
+body[data-font="dm-sans"], [data-font="dm-sans"] { font-family: 'DM Sans', sans-serif !important; }
+body[data-font="space-grotesk"], [data-font="space-grotesk"] { font-family: 'Space Grotesk', sans-serif !important; }
+body[data-font="roboto"], [data-font="roboto"] { font-family: 'Roboto', sans-serif !important; }
+body[data-font="poppins"], [data-font="poppins"] { font-family: 'Poppins', sans-serif !important; }
+body[data-font="jetbrains-mono"], [data-font="jetbrains-mono"] { font-family: 'JetBrains Mono', monospace !important; }
+body[data-font="fira-code"], [data-font="fira-code"] { font-family: 'Fira Code', monospace !important; }
+
+/* Default Root Tokens */
+:root {
+    --navbar-bg: #091720;
+    --navbar-border: rgba(20, 184, 166, 0.22);
+    --navbar-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    --navbar-text: #f8fafc;
+    --navbar-text-muted: #94a3b8;
+    --navbar-hover-bg: rgba(255, 255, 255, 0.08);
+    --navbar-hover-text: #ffffff;
+    --navbar-active-color: #2dd4bf;
+    --navbar-active-bg: rgba(13, 148, 136, 0.16);
+    --navbar-active-bar: #0d9488;
+    --navbar-brand-gradient: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);
+    --navbar-dropdown-bg: #08131b;
+    --navbar-dropdown-border: rgba(20, 184, 166, 0.28);
+    --navbar-dropdown-shadow: 0 20px 40px rgba(0, 0, 0, 0.75);
+    --navbar-dropdown-hover-bg: rgba(20, 184, 166, 0.12);
+    --navbar-time-pill-bg: rgba(8, 22, 31, 0.88);
+    --navbar-time-pill-border: rgba(20, 184, 166, 0.4);
+    --navbar-time-pill-text: #f8fafc;
+    --navbar-time-pill-accent: #2dd4bf;
+    --navbar-time-pill-accent-bg: rgba(13, 148, 136, 0.22);
+    --navbar-avatar-border: #14b8a6;
+    --navbar-avatar-text: #2dd4bf;
+}
+
+/* 1. LOGIN TEAL THEME */
+body[data-theme="teal"] {
+    --navbar-bg: #091720;
+    --navbar-border: rgba(20, 184, 166, 0.25);
+    --navbar-active-color: #2dd4bf;
+    --navbar-active-bg: rgba(13, 148, 136, 0.18);
+    --navbar-active-bar: #0d9488;
+    --navbar-brand-gradient: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);
+    --navbar-dropdown-bg: #08131b;
+    --navbar-dropdown-border: rgba(20, 184, 166, 0.28);
+    --navbar-time-pill-bg: rgba(8, 22, 31, 0.88);
+    --navbar-time-pill-border: rgba(20, 184, 166, 0.4);
+    --navbar-time-pill-accent: #2dd4bf;
+    --navbar-time-pill-accent-bg: rgba(13, 148, 136, 0.22);
+    --navbar-avatar-border: #14b8a6;
+    --navbar-avatar-text: #2dd4bf;
+}
+
+/* 2. CYBER MIDNIGHT THEME (Dark) */
+body[data-theme="dark"], body[data-theme="midnight"] {
+    --navbar-bg: #070a13;
+    --navbar-border: rgba(56, 189, 248, 0.22);
+    --navbar-active-color: #38bdf8;
+    --navbar-active-bg: rgba(56, 189, 248, 0.14);
+    --navbar-active-bar: #38bdf8;
+    --navbar-brand-gradient: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+    --navbar-dropdown-bg: #0b1120;
+    --navbar-dropdown-border: rgba(56, 189, 248, 0.25);
+    --navbar-time-pill-bg: rgba(11, 17, 32, 0.9);
+    --navbar-time-pill-border: rgba(56, 189, 248, 0.35);
+    --navbar-time-pill-accent: #38bdf8;
+    --navbar-time-pill-accent-bg: rgba(56, 189, 248, 0.18);
+    --navbar-avatar-border: #38bdf8;
+    --navbar-avatar-text: #38bdf8;
+    background-color: #090d16 !important;
+    color: #e2e8f0 !important;
+}
+
+/* 3. CORPORATE SLATE THEME */
+body[data-theme="slate"], body[data-theme="corporate"] {
+    --navbar-bg: #0b162a;
+    --navbar-border: rgba(59, 130, 246, 0.28);
+    --navbar-active-color: #60a5fa;
+    --navbar-active-bg: rgba(37, 99, 235, 0.18);
+    --navbar-active-bar: #3b82f6;
+    --navbar-brand-gradient: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    --navbar-dropdown-bg: #091224;
+    --navbar-dropdown-border: rgba(59, 130, 246, 0.28);
+    --navbar-time-pill-bg: rgba(11, 22, 42, 0.9);
+    --navbar-time-pill-border: rgba(59, 130, 246, 0.38);
+    --navbar-time-pill-accent: #60a5fa;
+    --navbar-time-pill-accent-bg: rgba(37, 99, 235, 0.22);
+    --navbar-avatar-border: #3b82f6;
+    --navbar-avatar-text: #60a5fa;
+}
+
+/* 4. WARM IVORY THEME */
+body[data-theme="cream"], body[data-theme="sunset"] {
+    --navbar-bg: #1c140c;
+    --navbar-border: rgba(245, 158, 11, 0.25);
+    --navbar-active-color: #fbbf24;
+    --navbar-active-bg: rgba(217, 119, 6, 0.22);
+    --navbar-active-bar: #f59e0b;
+    --navbar-brand-gradient: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
+    --navbar-dropdown-bg: #170f08;
+    --navbar-dropdown-border: rgba(245, 158, 11, 0.28);
+    --navbar-time-pill-bg: rgba(23, 15, 8, 0.9);
+    --navbar-time-pill-border: rgba(245, 158, 11, 0.42);
+    --navbar-time-pill-accent: #fbbf24;
+    --navbar-time-pill-accent-bg: rgba(217, 119, 6, 0.25);
+    --navbar-avatar-border: #f59e0b;
+    --navbar-avatar-text: #fbbf24;
+}
+
+/* 5. NORDIC INDIGO THEME */
+body[data-theme="nordic"], body[data-theme="indigo"] {
+    --navbar-bg: #0c1222;
+    --navbar-border: rgba(99, 102, 241, 0.28);
+    --navbar-active-color: #818cf8;
+    --navbar-active-bg: rgba(79, 70, 229, 0.18);
+    --navbar-active-bar: #6366f1;
+    --navbar-brand-gradient: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+    --navbar-dropdown-bg: #0a0f1d;
+    --navbar-dropdown-border: rgba(99, 102, 241, 0.28);
+    --navbar-time-pill-bg: rgba(12, 18, 34, 0.9);
+    --navbar-time-pill-border: rgba(99, 102, 241, 0.38);
+    --navbar-time-pill-accent: #818cf8;
+    --navbar-time-pill-accent-bg: rgba(79, 70, 229, 0.22);
+    --navbar-avatar-border: #6366f1;
+    --navbar-avatar-text: #818cf8;
+}
+
+/* 6. CHALKBOARD SAGE THEME */
+body[data-theme="sage"] {
+    --navbar-bg: #061510;
+    --navbar-border: rgba(16, 185, 129, 0.28);
+    --navbar-active-color: #34d399;
+    --navbar-active-bg: rgba(5, 150, 105, 0.18);
+    --navbar-active-bar: #10b981;
+    --navbar-brand-gradient: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+    --navbar-dropdown-bg: #04100c;
+    --navbar-dropdown-border: rgba(16, 185, 129, 0.28);
+    --navbar-time-pill-bg: rgba(6, 21, 16, 0.9);
+    --navbar-time-pill-border: rgba(16, 185, 129, 0.38);
+    --navbar-time-pill-accent: #34d399;
+    --navbar-time-pill-accent-bg: rgba(5, 150, 105, 0.22);
+    --navbar-avatar-border: #10b981;
+    --navbar-avatar-text: #34d399;
+    background-color: #071712 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Dynamic Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
