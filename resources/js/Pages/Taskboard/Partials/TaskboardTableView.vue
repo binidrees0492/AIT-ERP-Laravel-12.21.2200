@@ -68,7 +68,7 @@ const formatDate = (dateStr) => {
         </template>
         <template #cell-order_number="{ row }">
             <div class="inline-flex items-center gap-1.5">
-                <span class="font-mono font-bold text-indigo-600">#{{ row.order_number }}</span>
+                <span class="font-mono font-bold text-indigo-600 underline underline-offset-2">#{{ row.order_number }}</span>
                 <span
                     v-if="isRevisedOrder(row.order_number, row)"
                     class="inline-flex items-center gap-1 h-5 px-2 rounded-full text-[9.5px] font-bold bg-amber-50 text-amber-800 border border-amber-200"

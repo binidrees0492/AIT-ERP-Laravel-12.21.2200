@@ -87,6 +87,14 @@ class HandleInertiaRequests extends Middleware
                 'stages' => fn () => \App\Services\StageVisualService::getStages(),
                 'departments' => fn () => \App\Services\StageVisualService::getDepartments(),
             ],
+            'nav_modules' => fn () => \Illuminate\Support\Facades\DB::table('sys_modules')
+                ->get(['module_key', 'show_in_nav', 'is_active'])
+                ->mapWithKeys(fn ($m) => [
+                    $m->module_key => [
+                        'show_in_nav' => (bool) $m->show_in_nav,
+                        'is_active' => (bool) $m->is_active,
+                    ],
+                ])->all(),
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

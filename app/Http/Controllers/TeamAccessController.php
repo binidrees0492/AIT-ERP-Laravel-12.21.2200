@@ -22,7 +22,7 @@ class TeamAccessController extends Controller
     }
 
     /**
-     * Users & Team Management Workspace
+     * Individual User Authorizations (RBAC) — Standalone Module
      */
     public function index(Request $request): Response
     {
@@ -31,31 +31,87 @@ class TeamAccessController extends Controller
             abort(403, 'Unauthorized module access.');
         }
 
+        $lookups = $this->teamService->getLookups();
+        $allEmployees = $this->teamService->getAllActiveEmployees();
+
+        return Inertia::render('Users/Index', [
+            'all_employees' => $allEmployees,
+            'roles' => $lookups['roles'],
+            'initial_employee_id' => $request->query('employee') ? (int) $request->query('employee') : null,
+            'can_manage' => AuthorizationService::isAdmin($user),
+        ]);
+    }
+
+    /**
+     * Role Templates & Presets — Standalone Module
+     */
+    public function roles(Request $request): Response
+    {
+        $user = $request->user();
+        if (!AuthorizationService::canAccessModule($user, 'users')) {
+            abort(403, 'Unauthorized module access.');
+        }
+
+        $lookups = $this->teamService->getLookups();
+        $employees = $this->teamService->getEmployees(null, null, null);
+
+        return Inertia::render('Access/Roles', [
+            'roles' => $lookups['roles'],
+            'employees' => $employees,
+            'initial_role_id' => $request->query('role') ? (int) $request->query('role') : null,
+            'can_manage' => AuthorizationService::isAdmin($user),
+        ]);
+    }
+
+    /**
+     * Modal Tools & Action Buttons RBAC — Standalone Module
+     */
+    public function workstationTools(Request $request): Response
+    {
+        $user = $request->user();
+        if (!AuthorizationService::canAccessModule($user, 'users')) {
+            abort(403, 'Unauthorized module access.');
+        }
+
+        $lookups = $this->teamService->getLookups();
+
+        return Inertia::render('Access/WorkstationTools', [
+            'all_employees' => $this->teamService->getAllActiveEmployees(),
+            'roles' => $lookups['roles'],
+            'workstation_components' => $lookups['workstation_components'] ?? [],
+            'initial_type' => in_array($request->query('type'), ['user', 'role'], true) ? $request->query('type') : 'user',
+            'initial_id' => $request->query('id') ? (int) $request->query('id') : null,
+            'can_manage' => AuthorizationService::isAdmin($user),
+        ]);
+    }
+
+    /**
+     * Employee Directory & Account Management — Standalone Module
+     */
+    public function employees(Request $request): Response
+    {
+        $user = $request->user();
+        if (!AuthorizationService::canAccessModule($user, 'users')) {
+            abort(403, 'Unauthorized module access.');
+        }
+
         $search = $request->query('search');
-        $deptId = $request->query('department') ? (int)$request->query('department') : null;
-        $roleId = $request->query('role') ? (int)$request->query('role') : null;
+        $deptId = $request->query('department') ? (int) $request->query('department') : null;
+        $roleId = $request->query('role') ? (int) $request->query('role') : null;
 
         $employees = $this->teamService->getEmployees($search, $deptId, $roleId);
         $lookups = $this->teamService->getLookups();
-        $stages = $this->teamService->getStages();
-        $moduleConfigs = $this->moduleStageService->getModuleConfigs();
 
-        return Inertia::render('Users/Index', [
+        return Inertia::render('Employees/Index', [
             'employees' => $employees,
-            'all_employees' => $this->teamService->getAllActiveEmployees(),
             'roles' => $lookups['roles'],
             'departments' => $lookups['departments'],
-            'workstation_components' => $lookups['workstation_components'] ?? [],
-            'stages' => $stages,
-            'module_configs' => $moduleConfigs,
-            'initial_tab' => $request->query('tab', 'workbench'),
             'filters' => [
                 'search' => $search ?? '',
                 'department' => $deptId ?? '',
                 'role' => $roleId ?? '',
             ],
             'can_manage' => AuthorizationService::isAdmin($user),
-            'can_manage_stages' => AuthorizationService::isSuperAdmin($user),
         ]);
     }
 

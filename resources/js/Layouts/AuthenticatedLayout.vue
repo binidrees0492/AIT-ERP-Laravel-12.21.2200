@@ -279,11 +279,15 @@ const navMenus = computed(() => {
             key: 'admin',
             label: 'Administration & IT',
             icon: 'fa-solid fa-shield-halved',
-            active: route().current('users.*') || route().current('stages.*') || route().current('module_stages.*') || route().current('events.*') || route().current('update_log.*') || route().current('settings.*') || route().current('diagnostics.*'),
+            active: route().current('users.*') || route().current('employees.*') || route().current('access.*') || route().current('modules.*') || route().current('stages.*') || route().current('module_stages.*') || route().current('events.*') || route().current('update_log.*') || route().current('settings.*') || route().current('diagnostics.*'),
             items: [
-                { name: 'Access & Permissions Hub', module: 'users', route: 'users.index', params: { tab: 'workbench' }, icon: 'fa-solid fa-users-gear', desc: 'Unified RBAC, tools & module rights', active: route().current('users.*') && (!page.props.initial_tab || page.props.initial_tab === 'workbench') },
-                { name: 'Module Stages & Scope Config', module: 'module_stages', route: 'users.index', params: { tab: 'module_stages' }, icon: 'fa-solid fa-sliders', desc: 'Per-module stages & order scopes', active: route().current('module_stages.*') || (route().current('users.*') && page.props.initial_tab === 'module_stages') },
-                { name: 'Workflow Stage Pipeline', module: 'stages_manager', route: 'users.index', params: { tab: 'stages' }, icon: 'fa-solid fa-route', desc: 'Workflow steps, colors & icons', active: route().current('stages.*') || (route().current('users.*') && page.props.initial_tab === 'stages') },
+                { name: 'User Authorizations (RBAC)', module: 'users', route: 'users.index', icon: 'fa-solid fa-user-shield', desc: 'Individual user module permissions', active: route().current('users.index') },
+                { name: 'Role Templates & Presets', module: 'users', route: 'access.roles', icon: 'fa-solid fa-layer-group', desc: 'Role-level permission templates', active: route().current('access.roles') },
+                { name: 'Modal Tools & Buttons RBAC', module: 'users', route: 'access.tools', icon: 'fa-solid fa-sliders', desc: 'Per-modal workstation tool rights', active: route().current('access.tools') },
+                { name: 'Employee Directory', module: 'users', route: 'employees.index', icon: 'fa-solid fa-users', desc: 'Add, edit, and manage staff accounts', active: route().current('employees.index') },
+                { name: 'Modules Management', module: 'settings', route: 'modules.index', icon: 'fa-solid fa-cubes', desc: 'CRUD modules & navbar visibility', active: route().current('modules.*'), show: isAdmin.value },
+                { name: 'Module Stages & Scope', module: 'module_stages', route: 'module_stages.index', icon: 'fa-solid fa-diagram-project', desc: 'Per-module stages & order scopes', active: route().current('module_stages.*') },
+                { name: 'Workflow Stage Pipeline', module: 'stages_manager', route: 'stages.index', icon: 'fa-solid fa-route', desc: 'Workflow steps, colors & icons', active: route().current('stages.*') },
                 { name: 'Live Event Stream', module: 'events', route: 'events.index', icon: 'fa-solid fa-tower-broadcast', desc: 'Real-time activity audit feed', active: route().current('events.*') },
                 { name: 'System Diagnostics & Health', module: 'settings', route: 'diagnostics.index', icon: 'fa-solid fa-stethoscope', desc: 'Database, route & runtime health audit', active: route().current('diagnostics.*'), show: isAdmin.value },
                 { name: 'Update Log', module: 'update_log', route: 'update_log.index', icon: 'fa-solid fa-history', desc: 'Prompt iterations & changelog', active: route().current('update_log.*') },
@@ -292,11 +296,18 @@ const navMenus = computed(() => {
         },
     ];
 
-    // Filter items based on canAccess(item.module) and remove empty groups
+    // Filter items based on canAccess(item.module), sys_modules visibility, and remove empty groups
+    const navModules = page.props.nav_modules || {};
     return list.map(menu => {
         const filteredItems = menu.items.filter(item => {
             if (item.show === false) return false;
-            if (item.module && !canAccess(item.module)) return false;
+            if (item.module) {
+                const modCfg = navModules[item.module];
+                if (modCfg && (!modCfg.is_active || !modCfg.show_in_nav)) {
+                    return false;
+                }
+                if (!canAccess(item.module)) return false;
+            }
             return true;
         });
         return {

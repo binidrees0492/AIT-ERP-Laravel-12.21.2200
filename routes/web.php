@@ -11,6 +11,7 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\ItemsCatalogController;
 use App\Http\Controllers\LogisticsController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\ModuleStageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderDeletionController;
@@ -31,14 +32,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Public Landing / Overview
+// Root route redirects directly to Dashboard (if authenticated) or Login
 Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => false,
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
+    return auth()->check()
+        ? redirect()->route('dashboard')
+        : redirect()->route('login');
 })->name('home');
 
 // Authenticated ERP Workspace
@@ -219,16 +217,29 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/roles/{id}/workstation-components', [TeamAccessController::class, 'saveRoleWorkstationComponents'])->name('roles.workstation_components.save');
     });
 
-    // ⚙️ Stage & Workflow Pipeline Management (Unified under Access Management)
+    // ⚙️ Stage & Workflow Pipeline Management (Separate Module)
     Route::prefix('stages')->name('stages.')->group(function () {
-        Route::get('/', fn() => redirect()->route('users.index', ['tab' => 'stages']))->name('index');
+        Route::get('/', [WorkflowStageController::class, 'index'])->name('index');
         Route::post('/save', [WorkflowStageController::class, 'saveStage'])->name('save');
     });
 
-    // 🔀 Module Stages & Depiction Scope Configuration (Unified under Access Management)
+    // 🔀 Module Stages & Depiction Scope Configuration (Separate Module)
     Route::prefix('module-stages')->name('module_stages.')->group(function () {
-        Route::get('/', fn() => redirect()->route('users.index', ['tab' => 'module_stages']))->name('index');
+        Route::get('/', [ModuleStageController::class, 'index'])->name('index');
     });
+
+    // 🧩 Modules Registry & Navbar Visibility Management (Separate CRUD Module)
+    Route::prefix('modules')->name('modules.')->group(function () {
+        Route::get('/', [ModuleController::class, 'index'])->name('index');
+        Route::post('/save', [ModuleController::class, 'save'])->name('save');
+        Route::post('/{id}/toggle', [ModuleController::class, 'toggleFlag'])->name('toggle');
+        Route::delete('/{id}', [ModuleController::class, 'destroy'])->name('destroy');
+    });
+
+    // 👤 Standalone Admin/Super Admin RBAC & Employee Modules
+    Route::get('/employees', [TeamAccessController::class, 'employees'])->name('employees.index');
+    Route::get('/access/roles', [TeamAccessController::class, 'roles'])->name('access.roles');
+    Route::get('/access/workstation-tools', [TeamAccessController::class, 'workstationTools'])->name('access.tools');
 
     // 🕒 Prompt-by-Prompt Update Log & Chronological Changelog
     Route::prefix('update-log')->name('update_log.')->group(function () {

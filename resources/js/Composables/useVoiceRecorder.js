@@ -15,7 +15,7 @@ export function useVoiceRecorder() {
     const audioBlob = ref(null);
     const audioUrl = ref(null);
     const audioFile = ref(null);
-    const selectedLang = ref('en-US');
+    const selectedLang = ref('en-PK');
     const recordingError = ref(null);
 
     let mediaRecorder = null;
@@ -57,7 +57,13 @@ export function useVoiceRecorder() {
             recordingTime.value = 0;
             limitReached.value = false;
 
-            audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                },
+            });
 
             // Initialize MediaRecorder
             const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
@@ -103,23 +109,32 @@ export function useVoiceRecorder() {
                     recognitionInstance = new SpeechRecognitionClass();
                     recognitionInstance.continuous = true;
                     recognitionInstance.interimResults = true;
-                    recognitionInstance.lang = options.lang || selectedLang.value || 'en-US';
+                    recognitionInstance.maxAlternatives = 3;
+                    recognitionInstance.lang = options.lang || selectedLang.value || 'en-PK';
 
                     recognitionInstance.onresult = (event) => {
                         let finalStr = '';
                         let interimStr = '';
                         for (let i = 0; i < event.results.length; ++i) {
                             const res = event.results[i];
+                            // Pick the highest-confidence alternative when available
+                            let best = res[0];
+                            for (let j = 1; j < res.length; ++j) {
+                                if ((res[j]?.confidence || 0) > (best?.confidence || 0)) {
+                                    best = res[j];
+                                }
+                            }
+                            const text = (best?.transcript || '').trim();
+                            if (!text) continue;
                             if (res.isFinal) {
-                                finalStr += res[0].transcript + ' ';
+                                finalStr += text + ' ';
                             } else {
-                                interimStr += res[0].transcript;
+                                interimStr += text + ' ';
                             }
                         }
-                        if (finalStr) {
-                            liveTranscript.value = (liveTranscript.value + ' ' + finalStr).replace(/\s+/g, ' ').trim();
-                        }
-                        interimTranscript.value = interimStr.trim();
+                        // Replace instead of appending to prevent duplicate sentences
+                        liveTranscript.value = finalStr.replace(/\s+/g, ' ').trim();
+                        interimTranscript.value = interimStr.replace(/\s+/g, ' ').trim();
                     };
 
                     recognitionInstance.onerror = (err) => {
